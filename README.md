@@ -419,6 +419,26 @@ Removes carriage return, line feed and multiple space in the clipboard, then pas
 
 Useful when copy texts from PDF.
 
+## [Remove Items Except Pinned](commands/remove-except-pinned.ini)
+
+Three related commands for cleaning up a tab without losing pinned items
+(requires the Pinned Items plugin):
+
+- **Remove All Except Pinned (this tab)** removes every unpinned item from
+  the current tab and keeps all pinned items. A confirmation dialog shows
+  how many items will be removed and how many pinned items will be kept
+  before anything is deleted.
+- **Remove Selected Items (including pinned)** removes the selected items
+  (select with <kbd>Ctrl</kbd>+click or <kbd>Shift</kbd>+click), including
+  pinned ones: pinned items are unpinned first and then removed, all in one
+  step instead of unpinning them one by one. The confirmation dialog states
+  how many of the selected items are pinned.
+- **Unpin Selected Items** unpins all selected pinned items at once without
+  removing them.
+
+All three commands appear in the item context menu and in the main window
+toolbar, each with its own icon (trash, trash-alt and unlock).
+
 ## [Render HTML](commands/render-html.ini)
 
 Converts text item with HTML code to HTML item.
