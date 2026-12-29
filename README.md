@@ -207,6 +207,34 @@ Following command allows to edit current clipboard text before pasting it.
 
 If the editing is canceled the text won't be pasted.
 
+## [Expire History](commands/expire-history.ini)
+
+Limit the age of clips alongside CopyQ's existing item limit. Import both
+commands with **F6**. Record History Time timestamps new clipboard captures.
+Expire History scans only the configured history tab. Importing the commands
+does not schedule or delete anything.
+
+Run these from a terminal while CopyQ is running.
+
+- `copyq expireHistory` previews counts without changing history.
+- `copyq expireHistory start` optionally starts the clock now for undated,
+  removable items. Otherwise they stay outside the age policy.
+- `copyq expireHistory apply` **deletes eligible items**. There is no built-in
+  undo in this command. Export a backup to a private location first.
+  Each run rescans the tab, so counts can change after a preview.
+
+Edit `textHours` (72) and `imageHours` (24) in Expire History to set positive
+whole hours. Items with both plain text and an image use the longer limit.
+The command skips pinned items, invalid or future dates, and items without
+plain text or an image. Pin important drafts. Unpinning or editing a clip
+may leave its original timestamp intact. Copying identical content again
+can create another entry. Do not rely on it to refresh the old one.
+
+To automate cleanup, schedule `copyq expireHistory apply` in your desktop
+session after the clock has synchronized. Time offline counts too.
+Keep a reasonable item limit as scans may load older items into memory.
+Expiry does not securely erase data or clear the system clipboard.
+
 ## [Filter](commands/filter.ini)
 Add a filter menu to quickly filter images, URLs, files, etc.
 

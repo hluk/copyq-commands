@@ -1,0 +1,66 @@
+// Use the repository's disposable test session only.
+if (str(env('COPYQ_SESSION')) !== 'command-tests' || size() !== 0)
+    throw Error('Expected an empty command-tests session')
+
+const stamp = 'application/x-copyq-user-retention-ms'
+const pin = 'application/x-copyq-item-pinned'
+const history = str(config('clipboard_tab'))
+const hour = 3600000
+const now = 1700000000000
+const originalNow = Date.now
+Date.now = () => now
+
+function put(label, age, formats) {
+    const item = formats || {}
+    item['application/x-copyq-test-label'] = label
+    if (age !== undefined) item[stamp] = String(now - age * hour)
+    write(0, [item])
+}
+
+function labels() {
+    const names = []
+    for (let i = 0; i < size(); ++i) names.push(str(read('application/x-copyq-test-label', i)))
+    return names.sort().join(',')
+}
+
+try {
+    put('old', 72, {'text/plain': 'old'})
+    put('recent', 71, {'text/plain': 'recent'})
+    put('image', 24, {'image/png': 'sample'})
+    put('mixed', 25, {'text/plain': 'table', 'image/png': 'sample'})
+    put('charset', 25, {'text/plain;charset=utf-8': 'table', 'image/png': 'sample'})
+    put('mixed-old', 72, {'text/plain': 'old table', 'image/png': 'sample'})
+    put('other', 100, {'application/octet-stream': 'data'})
+    put('legacy', undefined, {'text/plain': 'undated'})
+    put('invalid', undefined, {'text/plain': 'bad', [stamp]: 'bad'})
+    put('future', -1, {'text/plain': 'future'})
+    put('pinned', 100, {'text/plain': 'pin', [pin]: '1'})
+
+    const before = labels()
+    tab('Other')
+    put('outside', 100, {'text/plain': 'keep me'})
+    test.assertEquals('Would remove: 3, undated: 1, invalid or future: 2', expireHistory())
+    tab(history)
+    test.assertEquals(before, labels())
+    tab('Other')
+    let rejected = false
+    try { expireHistory('typo') } catch (e) { rejected = true }
+    test.assertTrue(rejected)
+    test.assertEquals('Started: 1', expireHistory('start'))
+    test.assertEquals('Started: 0', expireHistory('start'))
+    test.assertEquals('Would remove: 3, undated: 0, invalid or future: 2', expireHistory('preview'))
+    test.assertEquals('Removed: 3', expireHistory('apply'))
+    test.assertEquals('keep me', str(read(0)))
+    tab(history)
+    test.assertEquals('charset,future,invalid,legacy,mixed,other,pinned,recent', labels())
+    test.assertEquals('Removed: 0', expireHistory('apply'))
+} finally {
+    Date.now = originalNow
+}
+test.assertEquals(8, size())
+
+// Run the imported automatic command against the script's data map.
+const recorder = commands().filter(c => c.name === 'Record History Time')[0]
+test.assertTrue(recorder.automatic)
+eval(recorder.cmd)
+test.assertTrue(Number(str(data(stamp))) > 0)
