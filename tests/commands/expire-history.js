@@ -59,8 +59,9 @@ try {
 }
 test.assertEquals(8, size())
 
-// Run the imported automatic command against the script's data map.
+// Check the automatic command binding and call its implementation directly.
 const recorder = commands().filter(c => c.name === 'Record History Time')[0]
 test.assertTrue(recorder.automatic)
-eval(recorder.cmd)
+test.assertEquals('copyq: recordHistoryTime()', recorder.cmd.replace(/\s+/g, ' ').trim())
+recordHistoryTime()
 test.assertTrue(Number(str(data(stamp))) > 0)
