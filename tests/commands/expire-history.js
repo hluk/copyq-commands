@@ -1,6 +1,6 @@
 // Use the repository's disposable test session only.
 if (str(env('COPYQ_SESSION')) !== 'command-tests' || size() !== 0)
-    throw Error('Expected an empty command-tests session')
+    throw new Error('Expected an empty command-tests session')
 
 const stamp = 'application/x-copyq-user-retention-ms'
 const pin = 'application/x-copyq-item-pinned'
@@ -20,7 +20,8 @@ function put(label, age, formats) {
 function labels() {
     const names = []
     for (let i = 0; i < size(); ++i) names.push(str(read('application/x-copyq-test-label', i)))
-    return names.sort().join(',')
+    names.sort((a, b) => a.localeCompare(b))
+    return names.join(',')
 }
 
 try {
@@ -60,7 +61,7 @@ try {
 test.assertEquals(8, size())
 
 // Check the automatic command binding and call its implementation directly.
-const recorder = commands().filter(c => c.name === 'Record History Time')[0]
+const recorder = commands().find(c => c.name === 'Record History Time')
 test.assertTrue(recorder.automatic)
 test.assertEquals('copyq: recordHistoryTime()', recorder.cmd.replace(/\s+/g, ' ').trim())
 recordHistoryTime()
