@@ -207,6 +207,36 @@ Following command allows to edit current clipboard text before pasting it.
 
 If the editing is canceled the text won't be pasted.
 
+## [Expire History](commands/expire-history.ini)
+
+Import all three commands with **F6**. Open the CopyQ window and press
+**Ctrl+Shift+F8** or choose **Clipboard History Retention** in the item menu.
+Automatic cleanup is off by default.
+
+1. Set the text and image lifetimes in hours and the check interval in minutes.
+   Defaults are 72 hours, 24 hours and 5 minutes.
+2. Select **Preview** under **Action** and press **OK** to check counts.
+3. Choose **Save settings** and press **OK**. To enable automatic deletion,
+   tick **Enable automatic cleanup** and confirm the warning. Keep CopyQ
+   and clipboard monitoring running. The timer checks for due work every
+   15 seconds. No external scheduler is required.
+4. **Clean now** uses the displayed limits once without saving them.
+   It rescans before removing clips. Export a backup first. There is no undo.
+   **Start dating undated items** optionally gives existing undated items
+   a full retention period from now.
+
+Only the configured clipboard history tab is scanned. Pinned items are
+protected, and mixed text/image clips use the longer limit. Items without
+plain text or images, missing dates, bad dates and future dates are skipped.
+Pin important drafts. Time offline counts. Unpinning or editing may leave
+the original timestamp intact. Recapturing identical content may create
+another entry. Keep a reasonable item limit since scans can load large items.
+Expiration does not securely erase data or clear the system clipboard.
+
+The terminal commands remain available. Use `copyq expireHistory` for preview,
+`copyq expireHistory start` to date undated clips, and `copyq expireHistory apply`
+for immediate deletion without confirmation.
+
 ## [Filter](commands/filter.ini)
 Add a filter menu to quickly filter images, URLs, files, etc.
 
