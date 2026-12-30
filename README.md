@@ -91,6 +91,10 @@ Clears clipboard after an interval (30 seconds by default).
 
 Remove all items from clipboard tab using menu item (or custom shortcut).
 
+## [Clear Current Tab](commands/clear-current-tab.ini)
+
+Remove all items (except pinned) from the currently selected tab.
+
 ## [Clipboard Notification](commands/clipboard-notification.ini)
 
 Persistently displays notification with clipboard (and X11 selection) content.
