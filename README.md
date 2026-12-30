@@ -209,31 +209,33 @@ If the editing is canceled the text won't be pasted.
 
 ## [Expire History](commands/expire-history.ini)
 
-Limit the age of clips alongside CopyQ's existing item limit. Import both
-commands with **F6**. Record History Time timestamps new clipboard captures.
-Expire History scans only the configured history tab. Importing the commands
-does not schedule or delete anything.
+Import all three commands with **F6**. Open the CopyQ window and press
+**Ctrl+Shift+F8** or choose **Clipboard History Retention** in the item menu.
+Automatic cleanup is off by default.
 
-Run these from a terminal while CopyQ is running.
+1. Set the text and image lifetimes in hours and the check interval in minutes.
+   Defaults are 72 hours, 24 hours and 5 minutes.
+2. Select **Preview** under **Action** and press **OK** to check counts.
+3. Choose **Save settings** and press **OK**. To enable automatic deletion,
+   tick **Enable automatic cleanup** and confirm the warning. Keep CopyQ
+   and clipboard monitoring running. The timer checks for due work every
+   15 seconds. No external scheduler is required.
+4. **Clean now** uses the displayed limits once without saving them.
+   It rescans before removing clips. Export a backup first. There is no undo.
+   **Start dating undated items** optionally gives existing undated items
+   a full retention period from now.
 
-- `copyq expireHistory` previews counts without changing history.
-- `copyq expireHistory start` optionally starts the clock now for undated,
-  removable items. Otherwise they stay outside the age policy.
-- `copyq expireHistory apply` **deletes eligible items**. There is no built-in
-  undo in this command. Export a backup to a private location first.
-  Each run rescans the tab, so counts can change after a preview.
+Only the configured clipboard history tab is scanned. Pinned items are
+protected, and mixed text/image clips use the longer limit. Items without
+plain text or images, missing dates, bad dates and future dates are skipped.
+Pin important drafts. Time offline counts. Unpinning or editing may leave
+the original timestamp intact. Recapturing identical content may create
+another entry. Keep a reasonable item limit since scans can load large items.
+Expiration does not securely erase data or clear the system clipboard.
 
-Edit `textHours` (72) and `imageHours` (24) in Expire History to set positive
-whole hours. Items with both plain text and an image use the longer limit.
-The command skips pinned items, invalid or future dates, and items without
-plain text or an image. Pin important drafts. Unpinning or editing a clip
-may leave its original timestamp intact. Copying identical content again
-can create another entry. Do not rely on it to refresh the old one.
-
-To automate cleanup, schedule `copyq expireHistory apply` in your desktop
-session after the clock has synchronized. Time offline counts too.
-Keep a reasonable item limit as scans may load older items into memory.
-Expiry does not securely erase data or clear the system clipboard.
+The terminal commands remain available. Use `copyq expireHistory` for preview,
+`copyq expireHistory start` to date undated clips, and `copyq expireHistory apply`
+for immediate deletion without confirmation.
 
 ## [Filter](commands/filter.ini)
 Add a filter menu to quickly filter images, URLs, files, etc.

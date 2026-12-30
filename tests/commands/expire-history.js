@@ -65,3 +65,19 @@ test.assertTrue(recorder.automatic)
 test.assertEquals('copyq: recordHistoryTime()', recorder.cmd.replace(/\s+/g, ' ').trim())
 recordHistoryTime()
 test.assertTrue(Number(str(data(stamp))) > 0)
+
+const key = 'expire_history_options'
+const saved = settings(key)
+try {
+    test.assertFalse(retentionOptions().enabled)
+    settings(key, JSON.stringify({text:6, image:3, interval:1, enabled:false}))
+    retentionSweep()
+    test.assertEquals(8, size(), 'disabled cleanup')
+    settings(key, '{')
+    let invalid = false
+    try { retentionSweep() } catch (e) { invalid = true }
+    test.assertTrue(invalid)
+    test.assertEquals(8, size(), 'invalid configuration must not delete')
+} finally {
+    settings(key, saved || '')
+}
